@@ -5,7 +5,7 @@
 
 const SITE_CONFIG = {
   // URL base del sitio (usada en canónicos, sitemap y metadatos)
-  baseUrl: 'https://proyecto01-b4w.pages.dev',
+  baseUrl: 'https://claudiocastilloordenes.cl',
 
   // URL única de LinkedIn para todo el sitio web
   // Editando esta línea se actualizan automáticamente todos los enlaces de LinkedIn

@@ -197,12 +197,21 @@ function initYouTubeLiteEmbed() {
 
   embedContainers.forEach(container => {
     const videoId = container.getAttribute('data-video-id');
-    if (!videoId) return;
+    if (!videoId) {
+      // Video aún no publicado: se muestra la portada sin botón de reproducción
+      container.classList.remove('cursor-pointer');
+      container.removeAttribute('role');
+      container.removeAttribute('tabindex');
+      const btn = container.querySelector('.youtube-play-btn');
+      if (btn) btn.parentElement.innerHTML = '<span class="px-4 py-2 rounded-full bg-black/60 text-xs font-semibold text-white">Video disponible pronto</span>';
+      return;
+    }
+    const videoTitle = container.getAttribute('data-video-title') || 'Video';
 
     const loadIframe = () => {
       const iframe = document.createElement('iframe');
       iframe.setAttribute('src', `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`);
-      iframe.setAttribute('title', 'Webinar Automatización con IA para pymes y equipos - Cámara Chilena de Inteligencia Artificial');
+      iframe.setAttribute('title', videoTitle);
       iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
       iframe.setAttribute('allowfullscreen', 'true');
       iframe.className = 'w-full h-full absolute inset-0 border-0 rounded-2xl';
