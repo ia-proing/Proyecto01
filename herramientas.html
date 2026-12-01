@@ -175,6 +175,9 @@
           <a href="#antes-despues" class="px-3 py-1.5 rounded-full border border-white/15 text-[#94A3B8] hover:border-[#35C6BC] hover:text-[#F5F7FB]">6 · Antes y después</a>
           <a href="#rccf" class="px-3 py-1.5 rounded-full border border-white/15 text-[#94A3B8] hover:border-[#35C6BC] hover:text-[#F5F7FB]">7 · Arma tu prompt RCCF</a>
           <a href="#checklist" class="px-3 py-1.5 rounded-full border border-white/15 text-[#94A3B8] hover:border-[#35C6BC] hover:text-[#F5F7FB]">8 · Checklist de verificación</a>
+          <a href="#problema-propuesta" class="px-3 py-1.5 rounded-full border border-[#35C6BC]/40 text-[#94A3B8] hover:border-[#35C6BC] hover:text-[#F5F7FB]">9 · Del problema a la propuesta</a>
+          <a href="#contraste" class="px-3 py-1.5 rounded-full border border-[#35C6BC]/40 text-[#94A3B8] hover:border-[#35C6BC] hover:text-[#F5F7FB]">10 · Método de contraste</a>
+          <a href="#agentes" class="px-3 py-1.5 rounded-full border border-[#35C6BC]/40 text-[#94A3B8] hover:border-[#35C6BC] hover:text-[#F5F7FB]">11 · Mapa de agentes</a>
         </div>
       </div>
     </section>
@@ -314,6 +317,58 @@
               <button type="button" id="ck-reset" class="mt-4 text-xs text-[#94A3B8] hover:text-[#35C6BC]">Reiniciar</button>
             </div>
             <div class="lg:col-span-7"><div id="ck-list" class="space-y-2"></div></div>
+          </div>
+        </div>
+
+        <!-- ================= BLOQUE: CÓMO TRABAJO CON IA EN INGENIERÍA ================= -->
+        <div class="pt-8">
+          <div class="tech-badge mb-3"><span>Experiencia aplicada</span></div>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-[#F5F7FB] mb-3">Cómo trabajo con IA en proyectos de ingeniería</h2>
+          <p class="text-base text-[#94A3B8] max-w-3xl">Basado en trabajo real con bases técnicas, alternativas de diseño y revisión de entregables. Los ejemplos son ficticios: no incluyen clientes, códigos de proyecto ni datos internos.</p>
+        </div>
+
+        <!-- 9 Del problema a la propuesta -->
+        <div class="glass-panel p-6 sm:p-8 border border-white/10 scroll-mt-24" id="problema-propuesta">
+          <div class="text-xs font-semibold text-[#35C6BC] tracking-wider uppercase mb-2">9 · Del problema a la propuesta</div>
+          <h2 class="text-xl sm:text-2xl font-bold text-[#F5F7FB] mb-2">Cinco etapas, la IA en cada una y el ingeniero siempre al mando</h2>
+          <p class="text-sm text-[#94A3B8] mb-5 max-w-3xl">Elige un caso y recorre las etapas. En cada una verás qué hago yo, qué aporta la IA, qué verifico y qué entregable sale.</p>
+          <div class="flex flex-wrap gap-2 mb-6" id="pp-cases"></div>
+          <ol class="grid grid-cols-5 gap-1 sm:gap-2 mb-6" id="pp-steps"></ol>
+          <div id="pp-detail" class="grid grid-cols-1 lg:grid-cols-2 gap-4" aria-live="polite"></div>
+          <div class="flex gap-2 mt-6"><button type="button" id="pp-prev" class="btn-secondary text-sm"><span>← Etapa anterior</span></button><button type="button" id="pp-next" class="btn-primary text-sm"><span>Siguiente etapa →</span></button></div>
+        </div>
+
+        <!-- 10 Método de contraste -->
+        <div class="glass-panel p-6 sm:p-8 border border-white/10 scroll-mt-24" id="contraste">
+          <div class="text-xs font-semibold text-[#35C6BC] tracking-wider uppercase mb-2">10 · Método de contraste</div>
+          <h2 class="text-xl sm:text-2xl font-bold text-[#F5F7FB] mb-2">Haz competir a ChatGPT y Claude para un mejor resultado final</h2>
+          <p class="text-sm text-[#94A3B8] mb-6 max-w-3xl">Ninguna IA acierta siempre. Cuando el entregable importa, le doy el mismo encargo a dos herramientas, hago que cada una critique a la otra y yo decido qué se queda.</p>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-8" id="ct-steps"></div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5">
+              <div class="text-xs text-[#64748B] uppercase tracking-wider mb-2">Prompts del método</div>
+              <div class="flex flex-wrap gap-2 mb-3" id="ct-tabs"></div>
+              <pre id="ct-prompt" class="p-4 rounded-xl bg-[#07101B] border border-white/10 text-sm text-[#F5F7FB] whitespace-pre-wrap font-sans leading-relaxed min-h-[200px]"></pre>
+              <button type="button" id="ct-copy" class="mt-2 text-xs font-semibold text-[#35C6BC] hover:underline">Copiar prompt</button>
+            </div>
+            <div class="lg:col-span-7">
+              <div class="text-xs text-[#64748B] uppercase tracking-wider mb-2">Paso 4 · Tú fusionas (ejemplo ficticio: revisión de una especificación)</div>
+              <div id="ct-table" class="space-y-2"></div>
+              <div id="ct-sum" class="mt-4 p-4 rounded-xl bg-[#35C6BC]/5 border border-[#35C6BC]/30 text-sm text-[#F5F7FB]" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 11 Mapa de agentes -->
+        <div class="glass-panel p-6 sm:p-8 border border-white/10 scroll-mt-24" id="agentes">
+          <div class="text-xs font-semibold text-[#35C6BC] tracking-wider uppercase mb-2">11 · Mapa de agentes</div>
+          <h2 class="text-xl sm:text-2xl font-bold text-[#F5F7FB] mb-2">De tareas sueltas a agentes encadenados</h2>
+          <p class="text-sm text-[#94A3B8] mb-6 max-w-3xl">Las tareas que hoy hago con IA paso a paso pueden convertirse en agentes que trabajan en cadena, con una persona que aprueba en los puntos críticos. Toca cada agente para ver qué hace.</p>
+          <div id="ag-map" class="flex flex-col lg:flex-row lg:items-stretch gap-2"></div>
+          <div id="ag-detail" class="mt-6 p-5 rounded-xl bg-white/5 border border-white/10 text-sm text-[#94A3B8]" aria-live="polite"></div>
+          <div class="mt-6 flex flex-col sm:flex-row gap-3">
+            <a href="https://iaproing.com" data-iaproing-link target="_blank" rel="noopener noreferrer" class="btn-primary"><span>Agentes a medida con IAProing</span></a>
+            <a href="#" data-whatsapp-link target="_blank" rel="noopener noreferrer" class="btn-secondary"><span>Conversemos tu caso</span></a>
           </div>
         </div>
 

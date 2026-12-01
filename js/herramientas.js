@@ -1,6 +1,7 @@
 /* Página Herramientas: 8 herramientas interactivas (autodiagnóstico, calculadora,
    clasificador de datos, matriz de riesgo, árbol de decisión, antes y después,
-   constructor de prompt RCCF y checklist de verificación).
+   constructor de prompt RCCF, checklist de verificación, del problema a la propuesta,
+   método de contraste ChatGPT-Claude y mapa de agentes).
    Todo corre en el navegador; no se envía ni guarda información. */
 (function () {
   'use strict';
@@ -253,5 +254,129 @@
     ckList.addEventListener('change', upd);
     document.getElementById('ck-reset').addEventListener('click', function () { ckList.querySelectorAll('.ck').forEach(function (c) { c.checked = false; }); upd(); });
     upd();
+  }
+
+  // ---------- 9. Del problema a la propuesta ----------
+  var ETAPAS = ['Entender el problema', 'Alternativas', 'Comparar (trade-off)', 'Bases técnicas', 'Propuesta'];
+  var casos = {
+    ilum: {
+      n: 'Normalizar la iluminación de una planta',
+      e: [
+        { yo: 'Levanto el estado actual: tipos de luminarias, fallas frecuentes, áreas sin nivel suficiente y restricciones de operación.', ia: 'Ordena el levantamiento, propone la lista de normas aplicables a verificar y redacta las preguntas que faltan responder.', p: 'Actúa como ingeniero eléctrico de proyectos industriales. Con este levantamiento [adjunto], lista los problemas por área, los datos que faltan y las normas que debo verificar. No inventes valores.', v: 'Que las normas estén vigentes y que los problemas listados existan de verdad en terreno.', out: 'Diagnóstico ordenado por área' },
+        { yo: 'Defino objetivos: niveles de iluminación, eficiencia, mantenibilidad y estandarización de modelos.', ia: 'Propone alternativas (reemplazo 1:1 por LED, rediseño por área, control centralizado) con ventajas y riesgos.', p: 'Propón 3 alternativas para normalizar la iluminación según estos objetivos [lista]. Para cada una: alcance, ventajas, riesgos y supuestos. Marca [COMPLETAR] donde falten datos.', v: 'Que las alternativas sean factibles en una planta en operación (paradas, accesos, seguridad).', out: 'Ficha de 3 alternativas' },
+        { yo: 'Fijo los criterios y sus pesos: costo, plazo, interferencia con la operación, mantenimiento y seguridad.', ia: 'Arma la matriz de comparación y justifica cada puntaje en una línea.', p: 'Arma una matriz de trade-off con estos criterios y pesos [tabla]. Justifica cada puntaje en una línea y destaca qué supuesto cambiaría el resultado.', v: 'Los puntajes. La IA propone; la decisión técnica es mía.', out: 'Matriz de trade-off y recomendación' },
+        { yo: 'Elijo la alternativa y entrego la plantilla de bases técnicas de mi empresa.', ia: 'Redacta las bases sobre la plantilla, respetando estructura y formato, y marca lo que falta definir.', p: 'Con la alternativa elegida [resumen] y esta plantilla [adjunta], redacta las bases técnicas. Respeta estructura, numeración y estilo. No inventes normas ni cantidades: usa [COMPLETAR].', v: 'Alcance, exclusiones, normas y responsabilidades, revisados con el checklist de verificación.', out: 'Bases técnicas en Word' },
+        { yo: 'Preparo la presentación para quien aprueba el presupuesto.', ia: 'Resume en una presentación ejecutiva: problema, alternativas, recomendación, riesgos y próximos pasos.', p: 'Con estas bases técnicas [adjunto], crea una presentación ejecutiva de 6 láminas para gerencia: problema, alternativas, recomendación, riesgos y próximos pasos.', v: 'Que los números y conclusiones coincidan con las bases y la matriz.', out: 'Presentación ejecutiva' }
+      ]
+    },
+    canal: {
+      n: 'Trazado de canalizaciones para trasladar cargas a una nueva sala eléctrica',
+      e: [
+        { yo: 'Reúno la lista de cargas a trasladar, la ubicación de la sala nueva y las restricciones de espacio y de operación.', ia: 'Organiza la información por recorrido y detecta datos faltantes (secciones de cable, cruces, interferencias).', p: 'Actúa como ingeniero eléctrico. Con esta lista de cargas y este plano descrito [adjunto], agrupa las cargas por recorrido y lista los datos que faltan para definir el trazado.', v: 'Que la lista de cargas y los recorridos correspondan a lo que existe en terreno.', out: 'Cargas agrupadas por recorrido' },
+        { yo: 'Defino las restricciones: rutas existentes, cruces con otras disciplinas, accesos para montaje y continuidad operacional.', ia: 'Propone alternativas de trazado (aéreo por escalerilla, subterráneo, mixto) con pros, contras y riesgos.', p: 'Propón 3 alternativas de trazado para estas cargas, considerando estas restricciones [lista]. Para cada una: recorrido, ventajas, riesgos de interferencia y supuestos.', v: 'Interferencias y factibilidad de montaje sin detener la operación.', out: 'Ficha de alternativas de trazado' },
+        { yo: 'Fijo los criterios: costo, plazo, interferencias, facilidad de montaje, mantenimiento y crecimiento futuro.', ia: 'Calcula la matriz ponderada y muestra qué supuesto cambia la recomendación.', p: 'Compara las 3 alternativas con estos criterios y pesos [tabla]. Justifica cada puntaje y haz un análisis de sensibilidad simple.', v: 'Los pesos y los puntajes, con criterio de ingeniería.', out: 'Recomendación de trazado' },
+        { yo: 'Entrego la alternativa elegida y la plantilla de bases técnicas.', ia: 'Redacta las bases de ingeniería y montaje sobre la plantilla, con alcance por disciplina y exclusiones.', p: 'Redacta las bases técnicas para la ingeniería de detalle del trazado elegido [resumen], usando esta plantilla [adjunta]. Usa [COMPLETAR] donde falte información.', v: 'Alcance contractual, exclusiones y suministros del mandante.', out: 'Bases técnicas en Word' },
+        { yo: 'Presento la recomendación para su aprobación.', ia: 'Prepara una presentación con el resumen técnico, el plan de ejecución y los riesgos.', p: 'Crea una presentación ejecutiva con el trazado recomendado, el plan de ejecución por etapas y los riesgos principales.', v: 'Coherencia entre la presentación, la matriz y las bases.', out: 'Presentación de aprobación' }
+      ]
+    }
+  };
+  if ($('pp-steps')) {
+    var pc = 'ilum', ps = 0;
+    var drawPP = function () {
+      $('pp-cases').innerHTML = Object.keys(casos).map(function (k) {
+        return '<button type="button" data-c="' + k + '" class="pp-case px-4 py-2 rounded-full text-sm font-semibold border ' + (k === pc ? 'border-[#35C6BC] bg-[#35C6BC] text-[#0B1220]' : 'border-white/15 text-[#94A3B8] hover:border-white/40') + '">' + esc(casos[k].n) + '</button>';
+      }).join('');
+      $('pp-steps').innerHTML = ETAPAS.map(function (e, i) {
+        var on = i === ps, done = i < ps;
+        return '<li><button type="button" data-s="' + i + '" class="pp-step w-full text-left p-2 sm:p-3 rounded-lg border ' + (on ? 'border-[#35C6BC] bg-[#35C6BC]/10' : done ? 'border-[#35C6BC]/30' : 'border-white/10') + '"><div class="text-[10px] sm:text-xs ' + (on || done ? 'text-[#35C6BC]' : 'text-[#64748B]') + ' font-semibold">Etapa ' + (i + 1) + '</div><div class="hidden sm:block text-xs text-[#F5F7FB] font-medium mt-1">' + esc(e) + '</div></button></li>';
+      }).join('');
+      var d = casos[pc].e[ps];
+      var card = function (t, body, extra) { return '<div class="p-4 rounded-xl bg-white/5 border border-white/10 ' + (extra || '') + '"><div class="text-xs font-semibold uppercase tracking-wider text-[#64748B] mb-2">' + t + '</div><div class="text-sm text-[#F5F7FB] leading-relaxed">' + body + '</div></div>'; };
+      $('pp-detail').innerHTML =
+        '<div class="lg:col-span-2 text-lg font-bold text-[#F5F7FB]">' + (ps + 1) + '. ' + esc(ETAPAS[ps]) + '</div>' +
+        card('Lo que hago yo', esc(d.yo)) + card('Lo que aporta la IA', esc(d.ia)) +
+        card('Prompt de ejemplo', '<span class="text-[#CBD5E1]">' + esc(d.p) + '</span>', 'lg:col-span-2 bg-[#07101B]') +
+        card('Lo que verifico', esc(d.v), 'border-amber-400/30') + card('Entregable', '<strong class="text-[#35C6BC]">' + esc(d.out) + '</strong>', 'border-[#35C6BC]/30');
+      $('pp-prev').disabled = ps === 0; $('pp-prev').classList.toggle('opacity-40', ps === 0);
+      $('pp-next').disabled = ps === ETAPAS.length - 1; $('pp-next').classList.toggle('opacity-40', ps === ETAPAS.length - 1);
+    };
+    $('pp-cases').addEventListener('click', function (e) { var b = e.target.closest('.pp-case'); if (b) { pc = b.dataset.c; ps = 0; drawPP(); } });
+    $('pp-steps').addEventListener('click', function (e) { var b = e.target.closest('.pp-step'); if (b) { ps = +b.dataset.s; drawPP(); } });
+    $('pp-prev').addEventListener('click', function () { if (ps > 0) { ps--; drawPP(); } });
+    $('pp-next').addEventListener('click', function () { if (ps < ETAPAS.length - 1) { ps++; drawPP(); } });
+    drawPP();
+  }
+
+  // ---------- 10. Método de contraste ----------
+  var ctPasos = [
+    ['1', 'Mismo encargo a las dos', 'El mismo prompt RCCF y los mismos documentos en ChatGPT y en Claude.'],
+    ['2', 'Claude critica a ChatGPT', 'Le paso la respuesta de ChatGPT a Claude y le pido que la evalúe con justificación.'],
+    ['3', 'ChatGPT critica a Claude', 'Hago lo mismo al revés. Cada una suele ver lo que la otra omitió.'],
+    ['4', 'Yo fusiono y decido', 'Me quedo con lo mejor de cada una. La decisión técnica final es mía.']
+  ];
+  var ctPrompts = {
+    '1 · Encargo': '[ROL] Actúa como [especialidad] con experiencia en [tipo de proyecto].\n[CONTEXTO] [Qué necesito y para qué]. Adjunto [documentos].\n[RESTRICCIONES] No inventes normas, valores ni nombres. Si falta un dato, escribe [COMPLETAR].\n[FORMATO] [Tabla / documento con secciones / lista].',
+    '2 · Crítica cruzada': 'Esta es la respuesta que otra IA dio al mismo encargo [pegar respuesta].\nEvalúala con criterio técnico:\n1. Qué incluye que tú no consideraste.\n2. Qué errores, omisiones o afirmaciones sin respaldo encuentras.\n3. Qué partes son mejores en tu respuesta y por qué.\nSé objetivo: si la otra respuesta es mejor en algo, reconócelo.',
+    '3 · Versión fusionada': 'Con tu respuesta y las observaciones de la otra IA, propón una versión fusionada.\nMarca con [A] lo que viene de tu respuesta, con [B] lo que viene de la otra y con [?] lo que yo debo verificar antes de usar.'
+  };
+  var ctFila = [
+    ['Normas aplicables', 'Lista 4 normas, 1 derogada', 'Lista 3 normas vigentes y pide confirmar la edición'],
+    ['Alcance de suministro', 'Completo y bien estructurado', 'Omite repuestos y documentación'],
+    ['Pruebas en fábrica', 'No las menciona', 'Detalla pruebas y protocolo de aceptación'],
+    ['Condiciones de sitio', 'Inventa una altitud', 'Marca [COMPLETAR] en la altitud'],
+    ['Formato de entrega', 'Respeta la plantilla', 'Cambia la numeración']
+  ];
+  if ($('ct-steps')) {
+    $('ct-steps').innerHTML = ctPasos.map(function (c) {
+      return '<div class="p-4 rounded-xl bg-white/5 border border-white/10"><div class="w-8 h-8 rounded-full bg-[#35C6BC] text-[#0B1220] font-extrabold flex items-center justify-center mb-3">' + c[0] + '</div><div class="font-bold text-[#F5F7FB] mb-1">' + esc(c[1]) + '</div><div class="text-xs text-[#94A3B8] leading-relaxed">' + esc(c[2]) + '</div></div>';
+    }).join('');
+    var ctk = Object.keys(ctPrompts)[0];
+    var drawCT = function () {
+      $('ct-tabs').innerHTML = Object.keys(ctPrompts).map(function (k) { return '<button type="button" data-k="' + esc(k) + '" class="ct-tab px-3 py-1.5 rounded-full text-xs font-semibold border ' + (k === ctk ? 'border-[#35C6BC] bg-[#35C6BC] text-[#0B1220]' : 'border-white/15 text-[#94A3B8] hover:border-white/40') + '">' + esc(k) + '</button>'; }).join('');
+      $('ct-prompt').textContent = ctPrompts[ctk];
+    };
+    $('ct-tabs').addEventListener('click', function (e) { var b = e.target.closest('.ct-tab'); if (b) { ctk = b.dataset.k; drawCT(); } });
+    $('ct-copy').addEventListener('click', function () { var b = this; try { navigator.clipboard.writeText(ctPrompts[ctk]).then(function () { b.textContent = '¡Copiado!'; setTimeout(function () { b.textContent = 'Copiar prompt'; }, 1800); }); } catch (e) { b.textContent = 'Selecciona y copia'; } });
+    drawCT();
+    var elec = {};
+    var drawTbl = function () {
+      $('ct-table').innerHTML = '<div class="hidden sm:grid grid-cols-12 gap-2 text-[11px] text-[#64748B] uppercase tracking-wider px-1"><div class="col-span-3">Punto</div><div class="col-span-3">IA A</div><div class="col-span-3">IA B</div><div class="col-span-3">Tu decisión</div></div>' +
+        ctFila.map(function (f, i) {
+          var opt = function (v, l) { return '<button type="button" data-i="' + i + '" data-v="' + v + '" class="ct-o px-2 py-1 rounded-full text-[11px] font-semibold border ' + (elec[i] === v ? 'border-[#35C6BC] bg-[#35C6BC] text-[#0B1220]' : 'border-white/15 text-[#94A3B8]') + '">' + l + '</button>'; };
+          return '<div class="grid grid-cols-1 sm:grid-cols-12 gap-2 p-3 rounded-xl bg-white/5 border border-white/10 text-xs"><div class="sm:col-span-3 font-semibold text-[#F5F7FB]">' + esc(f[0]) + '</div><div class="sm:col-span-3 text-[#94A3B8]"><span class="sm:hidden text-[#64748B]">A: </span>' + esc(f[1]) + '</div><div class="sm:col-span-3 text-[#94A3B8]"><span class="sm:hidden text-[#64748B]">B: </span>' + esc(f[2]) + '</div><div class="sm:col-span-3 flex flex-wrap gap-1">' + opt('A', 'A') + opt('B', 'B') + opt('AB', 'Fusionar') + '</div></div>';
+        }).join('');
+      var n = Object.keys(elec).length, a = 0, b = 0, ab = 0;
+      Object.keys(elec).forEach(function (k) { if (elec[k] === 'A') a++; else if (elec[k] === 'B') b++; else ab++; });
+      $('ct-sum').innerHTML = n === 0 ? 'Elige para cada punto qué versión conservar.' :
+        '<strong>' + n + ' de ' + ctFila.length + ' puntos decididos</strong> · de A: ' + a + ' · de B: ' + b + ' · fusionados: ' + ab + (n === ctFila.length ? '<br><span class="text-[#94A3B8]">Ninguna IA ganó en todo: por eso el contraste vale la pena. Ahora verificas los puntos marcados y el documento queda listo para tu firma.</span>' : '');
+    };
+    $('ct-table').addEventListener('click', function (e) { var b = e.target.closest('.ct-o'); if (b) { elec[b.dataset.i] = b.dataset.v; drawTbl(); } });
+    drawTbl();
+  }
+
+  // ---------- 11. Mapa de agentes ----------
+  var agentes = [
+    { n: 'Documentos de entrada', t: 'entrada', d: 'Plantillas, normas, levantamientos, especificaciones y ofertas. Se clasifican antes de entrar (herramienta 3).', in: '-', outp: 'Documentos clasificados', h: 'Se define qué información puede usarse.', st: '' },
+    { n: 'Lector de normas', t: 'agente', d: 'Extrae los requisitos aplicables de normas y estándares, con referencia al documento y la sección.', in: 'Normas y estándares autorizados', outp: 'Matriz de requisitos con referencias', h: 'Validación de vigencia y aplicabilidad.', st: 'Concepto' },
+    { n: 'Redactor de bases técnicas', t: 'agente', d: 'Redacta las bases sobre la plantilla de la empresa, respetando estructura y marcando [COMPLETAR].', in: 'Plantilla, antecedentes, matriz de requisitos', outp: 'Bases técnicas en Word', h: 'El ingeniero revisa alcance y exclusiones.', st: 'Probado de forma manual' },
+    { n: 'Revisor de entregables', t: 'agente', d: 'Revisa documentos de terceros y entrega observaciones en formato Sección / Página / frase exacta / observación.', in: 'Entregable y criterios de revisión', outp: 'Tabla de comentarios ordenada por sección', h: 'El revisor aprueba o ajusta cada comentario.', st: 'Probado de forma manual' },
+    { n: 'Comparador de ofertas técnicas', t: 'agente', d: 'Contrasta cada oferta con las bases y arma un cuadro de cumplimiento por requisito.', in: 'Bases técnicas y ofertas', outp: 'Cuadro comparativo con brechas y consultas', h: 'La evaluación final la firma el ingeniero.', st: 'Concepto' },
+    { n: 'Selector de equipos', t: 'agente', d: 'Propone equipos que cumplen los requisitos (por ejemplo, desconectadores) y justifica la selección.', in: 'Requisitos técnicos y catálogos', outp: 'Hoja de datos y justificación', h: 'Verificación de valores nominales y condiciones de sitio.', st: 'En desarrollo con IAProing' },
+    { n: 'Aprobación humana', t: 'persona', d: 'El profesional revisa, corrige y firma. Ningún entregable sale sin esta etapa.', in: 'Salidas de los agentes', outp: 'Entregable aprobado', h: 'Responsabilidad técnica y firma.', st: '' }
+  ];
+  if ($('ag-map')) {
+    var agSel = 2;
+    var drawAgents = function () {
+      $('ag-map').innerHTML = agentes.map(function (a, i) {
+        var base = a.t === 'agente' ? 'border-[#35C6BC]/40 bg-[#35C6BC]/5' : a.t === 'persona' ? 'border-amber-400/40 bg-amber-400/5' : 'border-white/15 bg-white/5';
+        var on = i === agSel ? ' ring-2 ring-[#35C6BC]' : '';
+        var arrow = i < agentes.length - 1 ? '<div class="flex items-center justify-center text-[#35C6BC] text-lg lg:px-0.5 select-none" aria-hidden="true"><span class="lg:hidden">↓</span><span class="hidden lg:inline">→</span></div>' : '';
+        return '<button type="button" data-a="' + i + '" class="ag-node flex-1 min-w-0 text-left p-3 rounded-xl border ' + base + on + ' hover:border-[#35C6BC] transition"><div class="text-[10px] uppercase tracking-wider ' + (a.t === 'agente' ? 'text-[#35C6BC]' : a.t === 'persona' ? 'text-amber-300' : 'text-[#64748B]') + ' font-semibold mb-1">' + (a.t === 'agente' ? 'Agente' : a.t === 'persona' ? 'Persona' : 'Entrada') + '</div><div class="text-sm font-bold text-[#F5F7FB] leading-snug">' + esc(a.n) + '</div></button>' + arrow;
+      }).join('');
+      var a = agentes[agSel];
+      $('ag-detail').innerHTML = '<div class="flex flex-wrap items-center gap-3 mb-2"><span class="text-base font-bold text-[#F5F7FB]">' + esc(a.n) + '</span>' + (a.st ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 text-[#94A3B8]">' + esc(a.st) + '</span>' : '') + '</div><p class="mb-4">' + esc(a.d) + '</p><dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"><div><dt class="text-[#64748B] uppercase tracking-wider mb-1">Entra</dt><dd class="text-[#F5F7FB]">' + esc(a.in) + '</dd></div><div><dt class="text-[#64748B] uppercase tracking-wider mb-1">Sale</dt><dd class="text-[#F5F7FB]">' + esc(a.outp) + '</dd></div><div><dt class="text-[#64748B] uppercase tracking-wider mb-1">Control humano</dt><dd class="text-amber-200">' + esc(a.h) + '</dd></div></dl>';
+    };
+    $('ag-map').addEventListener('click', function (e) { var b = e.target.closest('.ag-node'); if (b) { agSel = +b.dataset.a; drawAgents(); } });
+    drawAgents();
   }
 })();
