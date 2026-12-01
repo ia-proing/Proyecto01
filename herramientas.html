@@ -173,12 +173,27 @@
           <a href="#riesgos" class="px-3 py-1.5 rounded-full border border-white/15 text-[#94A3B8] hover:border-[#35C6BC] hover:text-[#F5F7FB]">4 · Matriz de riesgo</a>
           <a href="#decision" class="px-3 py-1.5 rounded-full border border-white/15 text-[#94A3B8] hover:border-[#35C6BC] hover:text-[#F5F7FB]">5 · ¿Qué automatizar?</a>
           <a href="#antes-despues" class="px-3 py-1.5 rounded-full border border-white/15 text-[#94A3B8] hover:border-[#35C6BC] hover:text-[#F5F7FB]">6 · Antes y después</a>
-          <a href="#rccf" class="px-3 py-1.5 rounded-full border border-white/15 text-[#94A3B8] hover:border-[#35C6BC] hover:text-[#F5F7FB]">7 · Arma tu prompt RCCF</a>
+          <a href="#rccf" class="px-3 py-1.5 rounded-full border border-white/15 text-[#94A3B8] hover:border-[#35C6BC] hover:text-[#F5F7FB]">7 · Arma tu prompt RCTCF</a>
           <a href="#checklist" class="px-3 py-1.5 rounded-full border border-white/15 text-[#94A3B8] hover:border-[#35C6BC] hover:text-[#F5F7FB]">8 · Checklist de verificación</a>
           <a href="#problema-propuesta" class="px-3 py-1.5 rounded-full border border-[#35C6BC]/40 text-[#94A3B8] hover:border-[#35C6BC] hover:text-[#F5F7FB]">9 · Del problema a la propuesta</a>
           <a href="#contraste" class="px-3 py-1.5 rounded-full border border-[#35C6BC]/40 text-[#94A3B8] hover:border-[#35C6BC] hover:text-[#F5F7FB]">10 · Método de contraste</a>
           <a href="#agentes" class="px-3 py-1.5 rounded-full border border-[#35C6BC]/40 text-[#94A3B8] hover:border-[#35C6BC] hover:text-[#F5F7FB]">11 · Mapa de agentes</a>
         </div>
+        <a href="#experiencia" class="mt-8 block glass-panel p-6 sm:p-8 border border-[#35C6BC]/40 group hover:border-[#35C6BC] transition">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-8">
+              <div class="text-xs font-semibold text-[#35C6BC] tracking-wider uppercase mb-2">Experiencia aplicada · Nuevo</div>
+              <div class="text-xl sm:text-2xl font-bold text-[#F5F7FB] mb-2">Cómo trabajo con IA en proyectos de ingeniería</div>
+              <p class="text-sm sm:text-base text-[#94A3B8] leading-relaxed">Del problema a la propuesta en cinco etapas, mi método para hacer competir a ChatGPT y Claude, y cómo estas tareas se convierten en agentes. Con ejemplos ficticios basados en trabajo real.</p>
+            </div>
+            <div class="lg:col-span-4 flex flex-col gap-2 text-sm">
+              <span class="flex items-center gap-2 text-[#F5F7FB]"><span class="w-6 h-6 rounded-full bg-[#35C6BC]/15 text-[#35C6BC] text-xs font-bold flex items-center justify-center">9</span>Del problema a la propuesta</span>
+              <span class="flex items-center gap-2 text-[#F5F7FB]"><span class="w-6 h-6 rounded-full bg-[#35C6BC]/15 text-[#35C6BC] text-xs font-bold flex items-center justify-center">10</span>Método de contraste ChatGPT ↔ Claude</span>
+              <span class="flex items-center gap-2 text-[#F5F7FB]"><span class="w-6 h-6 rounded-full bg-[#35C6BC]/15 text-[#35C6BC] text-xs font-bold flex items-center justify-center">11</span>Mapa de agentes</span>
+              <span class="mt-2 font-semibold text-[#35C6BC] group-hover:underline">Ver cómo trabajo →</span>
+            </div>
+          </div>
+        </a>
       </div>
     </section>
 
@@ -282,7 +297,7 @@
           <p class="text-sm text-[#94A3B8] mb-6 max-w-3xl">Ejemplo con datos ficticios: revisar el alcance de una especificación técnica.</p>
           <div class="inline-flex p-1 rounded-full bg-white/5 border border-white/10 mb-6" role="tablist">
             <button type="button" data-ad="antes" class="ad-tab px-4 py-2 rounded-full text-sm font-semibold" role="tab">Prompt vago</button>
-            <button type="button" data-ad="despues" class="ad-tab px-4 py-2 rounded-full text-sm font-semibold" role="tab">Prompt estructurado (RCCF)</button>
+            <button type="button" data-ad="despues" class="ad-tab px-4 py-2 rounded-full text-sm font-semibold" role="tab">Prompt estructurado (RCTCF)</button>
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div><div class="text-xs text-[#64748B] uppercase tracking-wider mb-2">Prompt</div><pre id="ad-prompt" class="p-5 rounded-xl bg-[#07101B] border border-white/10 text-sm text-[#F5F7FB] whitespace-pre-wrap font-sans leading-relaxed"></pre></div>
@@ -290,11 +305,11 @@
           </div>
         </div>
 
-        <!-- 7 RCCF -->
+        <!-- 7 RCTCF -->
         <div class="glass-panel p-6 sm:p-8 border border-white/10 scroll-mt-24" id="rccf">
           <div class="text-xs font-semibold text-[#35C6BC] tracking-wider uppercase mb-2">7 · Anatomía de un prompt</div>
-          <h2 class="text-xl sm:text-2xl font-bold text-[#F5F7FB] mb-2">Arma tu prompt con el método RCCF</h2>
-          <p class="text-sm text-[#94A3B8] mb-6 max-w-3xl">Rol, Contexto, Restricciones y Formato. Completa los cuatro campos y copia el prompt listo para usar en ChatGPT, Claude, Gemini o Copilot.</p>
+          <h2 class="text-xl sm:text-2xl font-bold text-[#F5F7FB] mb-2">Arma tu prompt con el método RCTCF</h2>
+          <p class="text-sm text-[#94A3B8] mb-6 max-w-3xl">Rol, Contexto, Tarea, Restricciones y Formato. Completa los cinco campos y copia el prompt listo para usar en ChatGPT, Claude, Gemini o Copilot.</p>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div class="space-y-4" id="rccf-form"></div>
             <div>
@@ -321,7 +336,7 @@
         </div>
 
         <!-- ================= BLOQUE: CÓMO TRABAJO CON IA EN INGENIERÍA ================= -->
-        <div class="pt-8">
+        <div class="pt-8 scroll-mt-24" id="experiencia">
           <div class="tech-badge mb-3"><span>Experiencia aplicada</span></div>
           <h2 class="text-3xl sm:text-4xl font-extrabold text-[#F5F7FB] mb-3">Cómo trabajo con IA en proyectos de ingeniería</h2>
           <p class="text-base text-[#94A3B8] max-w-3xl">Basado en trabajo real con bases técnicas, alternativas de diseño y revisión de entregables. Los ejemplos son ficticios: no incluyen clientes, códigos de proyecto ni datos internos.</p>

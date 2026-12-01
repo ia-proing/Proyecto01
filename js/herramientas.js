@@ -1,6 +1,6 @@
 /* Página Herramientas: 8 herramientas interactivas (autodiagnóstico, calculadora,
    clasificador de datos, matriz de riesgo, árbol de decisión, antes y después,
-   constructor de prompt RCCF, checklist de verificación, del problema a la propuesta,
+   constructor de prompt RCTCF, checklist de verificación, del problema a la propuesta,
    método de contraste ChatGPT-Claude y mapa de agentes).
    Todo corre en el navegador; no se envía ni guarda información. */
 (function () {
@@ -170,7 +170,7 @@
     r_trad: { r: 'Automatización tradicional', t: 'Macros, fórmulas, Power Automate o un script. Es más barata, predecible y no necesita IA.', c: 'sky' },
     r_std: { r: 'Primero estandariza el proceso', t: 'Si no hay texto que interpretar ni reglas claras, el problema es de proceso. Documéntalo y vuelve a evaluar.', c: 'slate' },
     r_conf: { r: 'IA solo en entorno aprobado y con datos anonimizados', t: 'Usa la herramienta corporativa autorizada y reemplaza nombres y datos sensibles por marcadores antes de trabajar.', c: 'amber' },
-    r_ia: { r: 'Automatización con IA, con revisión humana', t: 'Buena candidata: borradores, resúmenes, revisión de documentos o respuestas tipo. Usa el método RCCF y el checklist.', c: 'emerald' },
+    r_ia: { r: 'Automatización con IA, con revisión humana', t: 'Buena candidata: borradores, resúmenes, revisión de documentos o respuestas tipo. Usa el método RCTCF y el checklist.', c: 'emerald' },
     r_ctrl: { r: 'IA sí, pero agrega un control', t: 'Antes de automatizar, define quién revisa el resultado. Sin revisión, el riesgo de error llega directo al cliente.', c: 'amber' }
   };
   var dtBox = document.getElementById('dt-box');
@@ -193,7 +193,7 @@
   // ---------- 6. Antes y después ----------
   var ad = {
     antes: { p: 'Revisa este documento.', r: '<p class="mb-2">Un resumen general del documento, con comentarios de forma (redacción, orden de capítulos) y sugerencias genéricas como «verificar normativa aplicable» o «revisar consistencia».</p><p class="text-[#64748B]">No sabe qué es importante para ti, qué normas aplican ni cómo quieres la respuesta. Hay que preguntar de nuevo varias veces.</p>' },
-    despues: { p: '[ROL] Actúa como ingeniero de proyectos con 10 años de experiencia en revisión de especificaciones técnicas para la minería en Chile.\n\n[CONTEXTO] Reviso el alcance de una especificación de suministro de bombas centrífugas para una planta de proceso, en etapa de ingeniería de detalle. Quiero detectar ambigüedades o vacíos que generen errores de oferta.\n\n[RESTRICCIONES] No inventes normas ni valores. Si falta un dato, escribe [COMPLETAR]. Sé objetivo y ejecutivo.\n\n[FORMATO] Tabla con columnas: Sección | Frase exacta | Observación | Riesgo (alto/medio/bajo).', r: '<p class="mb-2">Una tabla ordenada por sección, con la frase exacta de cada problema, la observación técnica y su nivel de riesgo. Marca [COMPLETAR] donde falta información, en vez de inventarla.</p><p class="text-[#64748B]">Igual se revisa (la IA puede equivocarse), pero el trabajo de partida baja de horas a minutos.</p>' }
+    despues: { p: '[ROL] Actúa como ingeniero de proyectos con 10 años de experiencia en revisión de especificaciones técnicas para la minería en Chile.\n\n[CONTEXTO] Estoy en la etapa de ingeniería de detalle de una planta de proceso. Adjunto la especificación de suministro de bombas centrífugas.\n\n[TAREA] Revisa el alcance y detecta ambigüedades o vacíos que puedan generar errores en las ofertas.\n\n[RESTRICCIONES] No inventes normas ni valores. Si falta un dato, escribe [COMPLETAR]. Sé objetivo y ejecutivo.\n\n[FORMATO] Tabla con columnas: Sección | Frase exacta | Observación | Riesgo (alto/medio/bajo).', r: '<p class="mb-2">Una tabla ordenada por sección, con la frase exacta de cada problema, la observación técnica y su nivel de riesgo. Marca [COMPLETAR] donde falta información, en vez de inventarla.</p><p class="text-[#64748B]">Igual se revisa (la IA puede equivocarse), pero el trabajo de partida baja de horas a minutos.</p>' }
   };
   var adTabs = document.querySelectorAll('.ad-tab');
   if (adTabs.length) {
@@ -206,10 +206,11 @@
     showAD('antes');
   }
 
-  // ---------- 7. Constructor RCCF ----------
+  // ---------- 7. Constructor RCTCF (Rol, Contexto, Tarea, restriCciones, Formato) ----------
   var rccf = [
     ['rol', 'R · Rol', '#E11D48', 'Quién debe ser la IA', 'Actúa como ingeniero de proyectos con 10 años de experiencia en contratos de ingeniería para la minería en Chile.'],
-    ['ctx', 'C · Contexto', '#F97316', 'Dónde estás, qué se sabe y qué necesitas', 'Debo redactar el acta de constitución (project charter) de un proyecto de mejora en una planta de proceso. Objetivo: [describir]. Alcance preliminar: [listar].'],
+    ['ctx', 'C · Contexto', '#F97316', 'Dónde estás y qué se sabe', 'Trabajo en un proyecto de mejora en una planta de proceso. Objetivo del proyecto: [describir]. Alcance preliminar: [listar]. Adjunto los antecedentes.'],
+    ['tar', 'T · Tarea', '#35C6BC', 'Qué necesitas que haga, en una frase', 'Redacta el acta de constitución (project charter) del proyecto usando solo los antecedentes adjuntos.'],
     ['res', 'C · Restricciones', '#EAB308', 'Lo que NO debe hacer', 'No inventes plazos, presupuestos ni nombres. Donde falte un dato, escribe [COMPLETAR]. Sé objetivo y ejecutivo.'],
     ['fmt', 'F · Formato', '#94A3B8', 'Cómo quieres la respuesta', 'Documento con secciones: Objetivo, Alcance, Entregables, Supuestos, Riesgos y Partes interesadas. Primero muéstramelo aquí; luego lo pasamos a Word.']
   ];
@@ -309,13 +310,13 @@
 
   // ---------- 10. Método de contraste ----------
   var ctPasos = [
-    ['1', 'Mismo encargo a las dos', 'El mismo prompt RCCF y los mismos documentos en ChatGPT y en Claude.'],
+    ['1', 'Mismo encargo a las dos', 'El mismo prompt RCTCF y los mismos documentos en ChatGPT y en Claude.'],
     ['2', 'Claude critica a ChatGPT', 'Le paso la respuesta de ChatGPT a Claude y le pido que la evalúe con justificación.'],
     ['3', 'ChatGPT critica a Claude', 'Hago lo mismo al revés. Cada una suele ver lo que la otra omitió.'],
     ['4', 'Yo fusiono y decido', 'Me quedo con lo mejor de cada una. La decisión técnica final es mía.']
   ];
   var ctPrompts = {
-    '1 · Encargo': '[ROL] Actúa como [especialidad] con experiencia en [tipo de proyecto].\n[CONTEXTO] [Qué necesito y para qué]. Adjunto [documentos].\n[RESTRICCIONES] No inventes normas, valores ni nombres. Si falta un dato, escribe [COMPLETAR].\n[FORMATO] [Tabla / documento con secciones / lista].',
+    '1 · Encargo': '[ROL] Actúa como [especialidad] con experiencia en [tipo de proyecto].\n[CONTEXTO] [Situación y para qué lo necesito]. Adjunto [documentos].\n[TAREA] [Qué debe hacer, en una frase].\n[RESTRICCIONES] No inventes normas, valores ni nombres. Si falta un dato, escribe [COMPLETAR].\n[FORMATO] [Tabla / documento con secciones / lista].',
     '2 · Crítica cruzada': 'Esta es la respuesta que otra IA dio al mismo encargo [pegar respuesta].\nEvalúala con criterio técnico:\n1. Qué incluye que tú no consideraste.\n2. Qué errores, omisiones o afirmaciones sin respaldo encuentras.\n3. Qué partes son mejores en tu respuesta y por qué.\nSé objetivo: si la otra respuesta es mejor en algo, reconócelo.',
     '3 · Versión fusionada': 'Con tu respuesta y las observaciones de la otra IA, propón una versión fusionada.\nMarca con [A] lo que viene de tu respuesta, con [B] lo que viene de la otra y con [?] lo que yo debo verificar antes de usar.'
   };

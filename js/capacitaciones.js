@@ -10,7 +10,7 @@
   var agenda = [
     ['Repaso y tarea de la semana', '10 min'],
     ['Por qué fallan los prompts: 3 errores comunes', '15 min'],
-    ['Método RCCF con ejemplos de ingeniería', '30 min'],
+    ['Método RCTCF con ejemplos de ingeniería', '30 min'],
     ['Práctica guiada y preguntas', '20 min']
   ];
   if ($('ag-list')) {
@@ -70,7 +70,7 @@
   // ---------- Quiz ----------
   var quiz = [
     { q: '¿Qué es la «trampa de la plausibilidad»?', o: ['Que la IA responde muy lento', 'Que la respuesta suena tan bien que no la cuestionamos', 'Que la IA no entiende español', 'Que hay que pagar para usarla'], c: 1, e: 'El peligro no es que la respuesta suene mal, sino que suena tan bien que no la cuestionamos. Por eso siempre se revisa.' },
-    { q: 'En el método RCCF, ¿qué componente reduce más el riesgo de respuestas inventadas?', o: ['Rol', 'Contexto', 'Restricciones', 'Formato'], c: 2, e: 'Las restricciones («no inventes normas», «si falta un dato escribe [COMPLETAR]») son las que más reducen el error.' }
+    { q: 'En el método RCTCF, ¿qué componente reduce más el riesgo de respuestas inventadas?', o: ['Rol', 'Contexto', 'Tarea', 'Restricciones', 'Formato'], c: 3, e: 'Las restricciones («no inventes normas», «si falta un dato escribe [COMPLETAR]») son las que más reducen el error.' }
   ];
   if ($('qz-box')) {
     var qi = 0;
