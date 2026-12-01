@@ -14,6 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initTrayectoriaMobile();
   initDemosComponent();
   initCurrentYear();
+  initYearsOfExperience();
 });
 
 /**
@@ -316,4 +317,21 @@ function initCurrentYear() {
   if (yearSpan) {
     yearSpan.textContent = new Date().getFullYear();
   }
+}
+
+/**
+ * 11. Años de experiencia automáticos
+ * Cada elemento con data-years-since="AAAA-MM-DD" muestra los años cumplidos desde esa fecha.
+ * Con inicio el 2 de febrero de 2008, el número sube solo cada 2 de febrero.
+ */
+function initYearsOfExperience() {
+  const now = new Date();
+  document.querySelectorAll('[data-years-since]').forEach(el => {
+    const [y, m, d] = el.getAttribute('data-years-since').split('-').map(Number);
+    if (!y || !m || !d) return;
+    let years = now.getFullYear() - y;
+    const beforeAnniversary = (now.getMonth() + 1 < m) || (now.getMonth() + 1 === m && now.getDate() < d);
+    if (beforeAnniversary) years -= 1;
+    if (years > 0) el.textContent = years;
+  });
 }
